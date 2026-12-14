@@ -16,7 +16,11 @@ export function AuthCookieSync() {
     let cancelled = false;
     getAccessTokenSilently()
       .then((token) => {
-        if (!cancelled) setAuthCookie(token);
+        if (cancelled) return;
+        // auth0-spa-js >= 2.31 types the token as optional; with no token the
+        // edge gate must see a logged-out session, not "expense_auth=undefined".
+        if (token) setAuthCookie(token);
+        else clearAuthCookie();
       })
       .catch(() => {
         if (!cancelled) clearAuthCookie();
